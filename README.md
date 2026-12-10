@@ -28,7 +28,22 @@ training (rows 1000–1029 after the same shuffle):
 - **Perplexity on the doctor's answers**: how likely each model finds the real answer (lower means it learned the doctor's style and content)
 - **Answer length** compared with the doctors' answers
 
-Results are written to [`results/RESULTS.md`](results/RESULTS.md), with every answer side by side in `results/eval_samples.csv`.
+The notebook also writes every answer side by side to `results/eval_samples.csv` in its Kaggle output.
+
+## Results
+
+Base LLaMA 3 8B Instruct vs the merged QLoRA fine-tune, on 30 held-out patient questions:
+
+| Model | ROUGE-L F1 (higher is better) | Perplexity on doctor answers (lower is better) | Avg answer length (words) |
+|---|---|---|---|
+| LLaMA 3 8B Instruct (base) | 0.111 | 29.50 | 136.5 |
+| + QLoRA fine-tune (merged) | 0.141 | 8.72 | 114.3 |
+
+- **Perplexity on real doctor answers fell 70% (29.5 to 8.7)** and **ROUGE-L rose 27% (0.111 to 0.141)**: the fine-tuned model writes much more like the doctors in the dataset.
+- Training took 28.7 minutes on one Kaggle T4 (QLoRA, 42M trainable parameters, 0.52% of the model). Validation loss went from 4.70 to 4.44.
+- What it learned is mostly the dataset's style: short, doctor-like replies that often recommend seeing a specialist. The base model gives longer, more explanatory answers. Better data (and more of it) would be needed for clinical substance.
+
+Full numbers: [`results/RESULTS.md`](results/RESULTS.md) and [`results/metrics.json`](results/metrics.json).
 
 ## How to run
 
