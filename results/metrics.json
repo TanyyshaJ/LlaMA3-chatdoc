@@ -1,0 +1,28 @@
+{
+  "held_out_questions": 30,
+  "train_examples": 895,
+  "validation_examples": 99,
+  "train_minutes": 28.7,
+  "first_train_loss": 5.821250534057617,
+  "final_train_loss": 4.760719680786133,
+  "validation_loss_curve": [
+    4.6967,
+    4.5755,
+    4.5354,
+    4.4617,
+    4.4415
+  ],
+  "base": {
+    "rougeL_f1": 0.1113,
+    "answer_perplexity": 29.5,
+    "ppl_samples": 29,
+    "avg_words": 136.5
+  },
+  "fine_tuned": {
+    "rougeL_f1": 0.141,
+    "answer_perplexity": 8.72,
+    "ppl_samples": 29,
+    "avg_words": 114.3
+  },
+  "reference_avg_words": 82.8
+}
