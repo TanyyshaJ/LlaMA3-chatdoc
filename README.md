@@ -8,20 +8,20 @@ evaluates the result against the base model on held-out questions.
 
 | Notebook | What it does |
 |---|---|
-| `notebook715c094985.ipynb` | Fine-tunes LLaMA 3 8B Instruct with QLoRA on 1,000 patient–doctor conversations from [`ruslanmv/ai-medical-chatbot`](https://huggingface.co/datasets/ruslanmv/ai-medical-chatbot) and saves the LoRA adapter. |
-| `merge_and_evaluate.ipynb` | Merges the adapter into the base model, compares base vs fine-tuned on 30 held-out questions, saves the merged model (optionally to the Hugging Face Hub). |
-| `notebookb22f99fb00.ipynb` | Earlier merge attempt, kept for reference. It failed because it ran without a GPU and upgraded packages without restarting the kernel; `merge_and_evaluate.ipynb` replaces it. |
+| `train_merge_evaluate.ipynb` | **The main notebook.** Trains the QLoRA adapter on 1,000 patient–doctor conversations from [`ruslanmv/ai-medical-chatbot`](https://huggingface.co/datasets/ruslanmv/ai-medical-chatbot), merges it into LLaMA 3 8B Instruct, and compares base vs fine-tuned on 30 held-out questions. |
+| `notebook715c094985.ipynb` | Original training notebook (TRL `SFTTrainer`), kept for reference. |
+| `notebookb22f99fb00.ipynb` | Original merge attempt, kept for reference. It failed because it ran without a GPU and upgraded packages without restarting the kernel. |
 
 ## Training setup
 
 - Base model: LLaMA 3 8B Instruct, loaded in 4-bit NF4 with double quantization (bitsandbytes)
 - LoRA: rank 16, alpha 32, dropout 0.05, on all attention and MLP projections (`q,k,v,o,gate,up,down`)
-- Data: 1,000 shuffled conversations (seed 65), formatted with the ChatML chat template, 90/10 train/validation split
-- Trainer: TRL `SFTTrainer`, 1 epoch, learning rate 2e-4, paged AdamW, max sequence length 512, logged to Weights & Biases
+- Data: 1,000 shuffled conversations (seed 65), formatted with LLaMA 3's chat template, 90/10 train/validation split; loss computed only on the doctor's answer
+- Training: Hugging Face `Trainer` + PEFT, 1 epoch, learning rate 2e-4, paged AdamW, gradient checkpointing, max sequence length 512
 
 ## Evaluation
 
-`merge_and_evaluate.ipynb` scores both models on 30 patient questions that were never used in
+`train_merge_evaluate.ipynb` scores both models on 30 patient questions that were never used in
 training (rows 1000–1029 after the same shuffle):
 
 - **ROUGE-L F1** between each model's answer and the real doctor's answer
@@ -32,10 +32,10 @@ Results are written to [`results/RESULTS.md`](results/RESULTS.md), with every an
 
 ## How to run
 
-1. Run `notebook715c094985.ipynb` on Kaggle (GPU) to train and save the adapter. Add `HUGINGFACE_TOKEN` and `WANDB_TOKEN` as Kaggle secrets.
-2. Open `merge_and_evaluate.ipynb` on Kaggle with **Accelerator: GPU T4 x2**, add the LLaMA 3 model and the training notebook's output as inputs.
-3. Run the install cell, **restart the kernel**, then run all cells.
-4. Commit the `results/` folder it produces to this repo.
+1. Open `train_merge_evaluate.ipynb` on Kaggle with **Accelerator: GPU T4 x2** and Internet on.
+2. Add the LLaMA 3 model as an input (Models > `llama-3` > Transformers > `8b-chat-hf`).
+3. Save Version > Save & Run All. The whole run takes about an hour.
+4. The adapter is saved to `adapter/` and the results to `results/` in the notebook output.
 
 ## Limitations
 
